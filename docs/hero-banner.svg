@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="210" viewBox="0 0 860 210" fill="none" role="img" aria-label="qa-playwright-suite — E2E &amp; API Test Automation Suite">
+  <defs>
+    <linearGradient id="bg-pw" x1="0" y1="0" x2="860" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B111B"/>
+      <stop offset="60%" stop-color="#0E1726"/>
+      <stop offset="100%" stop-color="#0A161A"/>
+    </linearGradient>
+    <radialGradient id="glow-pw" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(750 40) rotate(135) scale(300 180)">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B111B" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid-pw" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1E293B" stroke-width="0.6" stroke-opacity="0.45"/>
+    </pattern>
+    <clipPath id="clip-pw"><rect width="860" height="210" rx="14"/></clipPath>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <g clip-path="url(#clip-pw)">
+    <rect width="860" height="210" fill="url(#bg-pw)"/>
+    <rect width="860" height="210" fill="url(#grid-pw)"/>
+    <rect width="860" height="210" fill="url(#glow-pw)"/>
+
+    <text x="36" y="46" class="mono" font-size="11" font-weight="600" fill="#34D399" letter-spacing="0.8">EUSEALSHY / QA-PLAYWRIGHT-SUITE</text>
+    <text x="36" y="94" class="sans" font-size="32" font-weight="700" fill="#F8FAFC" letter-spacing="-0.7">Playwright E2E &amp; API Suite</text>
+    <text x="36" y="128" class="sans" font-size="14" fill="#94A3B8">18 automated checks across auth, catalog, cart, checkout &amp; REST contracts.</text>
+    <text x="36" y="150" class="sans" font-size="14" fill="#94A3B8">Page Object Model · Strict TypeScript · Zero waitForTimeout · GitHub Actions CI.</text>
+
+    <rect x="612" y="34" width="212" height="142" rx="10" fill="#0D1522" stroke="#1E293B" stroke-width="1"/>
+    <text x="630" y="60" class="mono" font-size="10.5" fill="#64748B">SUITE SUMMARY</text>
+    <line x1="630" y1="70" x2="806" y2="70" stroke="#1E293B" stroke-width="1"/>
+    <text x="630" y="94" class="mono" font-size="12" fill="#E2E8F0">Auth &amp; Routes</text>
+    <text x="774" y="94" class="mono" font-size="12" font-weight="600" fill="#34D399">6/6</text>
+    <text x="630" y="118" class="mono" font-size="12" fill="#E2E8F0">Catalog &amp; E2E</text>
+    <text x="774" y="118" class="mono" font-size="12" font-weight="600" fill="#34D399">8/8</text>
+    <text x="630" y="142" class="mono" font-size="12" fill="#E2E8F0">REST API</text>
+    <text x="774" y="142" class="mono" font-size="12" font-weight="600" fill="#34D399">4/4</text>
+    <line x1="630" y1="154" x2="806" y2="154" stroke="#1E293B" stroke-width="1"/>
+    <text x="630" y="170" class="mono" font-size="10.5" fill="#38BDF8">18 tests · HTML trace CI</text>
+  </g>
+  <rect x="0.5" y="0.5" width="859" height="209" rx="13.5" stroke="#1E293B" stroke-width="1"/>
+</svg>
