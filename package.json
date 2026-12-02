@@ -1,0 +1,18 @@
+{
+  "name": "qa-playwright-suite",
+  "version": "1.0.0",
+  "description": "Suíte de testes automatizados E2E e API com Playwright + TypeScript em Page Object Model e CI no GitHub Actions.",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
