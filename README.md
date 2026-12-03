@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./docs/hero-banner.svg" alt="qa-playwright-suite — Playwright E2E &amp; API Suite" width="100%" />
+  <img src="./docs/hero-banner.svg" alt="qa-playwright-suite: Playwright E2E and API Suite" width="100%" />
 
   <br /><br />
 
@@ -12,36 +12,36 @@
   </p>
 
   <p>
-    <strong>Automated E2E &amp; REST API regression suite built to protect login, protected routes, catalog sorting, cart state, and full checkout before deploy.</strong><br />
-    <em>Runs against live public environments (SauceDemo + JSONPlaceholder) with zero <code>waitForTimeout</code> and HTML trace reports on CI.</em>
+    <strong>Automated end-to-end and REST API regression suite covering login, route guards, catalog sorting, cart state, and checkout.</strong><br />
+    <em>Runs against public environments (SauceDemo and JSONPlaceholder) with zero <code>waitForTimeout</code> calls and HTML trace artifacts on GitHub Actions.</em>
   </p>
 </div>
 
 ---
 
-## Sumário
+## Table of contents
 
-- [1. Problema](#1-problema)
-- [2. Como Rodar em 3 Comandos](#2-como-rodar-em-3-comandos)
-- [3. Arquitetura e Fluxo dos Testes](#3-arquitetura-e-fluxo-dos-testes)
-- [4. Escolhas Técnicas e Trade-offs](#4-escolhas-técnicas-e-trade-offs)
-- [5. Cobertura dos 18 Cenários](#5-cobertura-dos-18-cenários)
-- [6. Troubleshooting (2 Erros Reais) & Limites](#6-troubleshooting-2-erros-reais--limites)
-
----
-
-## 1. Problema
-
-Validar manualmente login, bloqueio de contas, ordenação de preços, carrinho, checkout e respostas de API a cada Pull Request toma tempo e abre margem para regressão silenciosa em produção. Esta suíte automatiza os fluxos críticos de ponta a ponta com execução contínua no GitHub Actions.
+- [1. Problem](#1-problem)
+- [2. Run locally in 3 commands](#2-run-locally-in-3-commands)
+- [3. Architecture and test flow](#3-architecture-and-test-flow)
+- [4. Technical choices and trade-offs](#4-technical-choices-and-trade-offs)
+- [5. Test coverage (18 scenarios)](#5-test-coverage-18-scenarios)
+- [6. Troubleshooting and current limits](#6-troubleshooting-and-current-limits)
 
 ---
 
-## 2. Como Rodar em 3 Comandos
+## 1. Problem
 
-Os testes rodam diretamente contra ambientes públicos reais (sem precisar subir servidor local):
+Checking login, blocked accounts, price sorting, cart updates, checkout, and API responses by hand on every pull request slows down releases and lets regressions reach production. This suite automates those 18 flows and runs on every push and pull request in GitHub Actions.
 
-- **Web E2E:** [saucedemo.com](https://www.saucedemo.com)
-- **REST API:** [jsonplaceholder.typicode.com](https://jsonplaceholder.typicode.com)
+---
+
+## 2. Run locally in 3 commands
+
+The tests run against live public demo environments, so no local backend is required:
+
+- Web E2E target: [saucedemo.com](https://www.saucedemo.com)
+- REST API target: [jsonplaceholder.typicode.com](https://jsonplaceholder.typicode.com)
 
 ```bash
 npm install
@@ -49,85 +49,85 @@ npx playwright install chromium
 npm test
 ```
 
-| Comando | O que faz |
+| Command | Purpose |
 | :--- | :--- |
-| `npm run typecheck` | Valida tipagem estrita TypeScript (`tsc --noEmit`) sem gerar arquivos |
-| `npm test` | Executa os 18 testes em headless Chromium e gera `playwright-report/` |
-| `npm run test:ui` | Abre o Playwright UI Mode para depuração visual passo a passo |
-| `npm run test:report` | Abre o relatório HTML interativo com traces e screenshots |
+| `npm run typecheck` | Runs strict TypeScript checks (`tsc --noEmit`) without emitting files |
+| `npm test` | Runs all 18 tests in headless Chromium and generates `playwright-report/` |
+| `npm run test:ui` | Opens Playwright UI Mode for step-by-step visual debugging |
+| `npm run test:report` | Opens the HTML report with traces and failure screenshots |
 
 ---
 
-## 3. Arquitetura e Fluxo dos Testes
+## 3. Architecture and test flow
 
 ```mermaid
 flowchart LR
-    PR["Push / Pull Request"] --> CI["GitHub Actions (.github/workflows/ci.yml)"]
+    PR["Push or Pull Request"] --> CI["GitHub Actions (.github/workflows/ci.yml)"]
     CI --> TS["TypeScript Strict Check (tsc --noEmit)"]
     TS --> PW["Playwright Runner (Chromium + Request Fixture)"]
-    PW --> POM["Page Objects (pages/LoginPage.ts · pages/ItemsPage.ts)"]
-    POM --> WEB["SauceDemo E2E (14 cenários)"]
-    PW --> API["JSONPlaceholder REST (4 cenários)"]
-    WEB --> REP["HTML Report + Trace Artifact (14 dias)"]
+    PW --> POM["Page Objects (pages/LoginPage.ts and pages/ItemsPage.ts)"]
+    POM --> WEB["SauceDemo E2E (14 scenarios)"]
+    PW --> API["JSONPlaceholder REST (4 scenarios)"]
+    WEB --> REP["HTML Report and Trace Artifact (14 days)"]
     API --> REP
 ```
 
 ---
 
-## 4. Escolhas Técnicas e Trade-offs
+## 4. Technical choices and trade-offs
 
-- **Playwright + TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`):** escolhido pela velocidade, auto-wait nativo (eliminando `waitForTimeout`) e suporte embutido a testes de API via `request` fixture sem instalar biblioteca extra.
-- **Page Object Model (`pages/`):** separa seletores da regra de negócio do teste. Se um botão ou rótulo mudar na tela, a correção acontece em um único arquivo.
-- **Seletores resilientes:** prioridade para `getByRole`, `getByPlaceholder` e `data-test`, evitando XPath frágil ou classes CSS de estilo.
-- **O que ficou de fora de propósito:**
-  - Apenas **Chromium** no CI inicial para manter o feedback de PR rápido (fácil expandir para Firefox/WebKit via `playwright.config.ts`).
-  - Sem **Cucumber/BDD** para evitar camada extra de manutenção quando o público principal é o time de engenharia/QA.
+- **Playwright and strict TypeScript.** Both `strict: true` and `noUncheckedIndexedAccess: true` are enabled. Playwright provides built-in auto-waiting (eliminating fixed sleeps) and includes the `request` fixture for REST API checks without extra dependencies.
+- **Page Object Model (`pages/`).** Selectors live in `LoginPage.ts` and `ItemsPage.ts`, separate from test assertions. When a button or label changes, only one file needs an update.
+- **Resilient locators.** Tests use `getByRole`, `getByPlaceholder`, and `data-test` attributes instead of fragile XPath expressions or styling classes.
+- **Deliberately out of scope.** CI runs Chromium only to keep pull request feedback fast, though Firefox and WebKit can be added in `playwright.config.ts`. Cucumber/BDD was left out because engineering and QA teams read TypeScript specs directly without an extra translation layer.
 
 ---
 
-## 5. Cobertura dos 18 Cenários
+## 5. Test coverage (18 scenarios)
 
-| Módulo | Arquivo | Quantidade | Foco principal |
+| Module | File | Count | Scope |
 | :--- | :--- | :---: | :--- |
-| **Autenticação & Rotas** | `tests/auth/login.spec.ts` | 6 | Login válido, usuário bloqueado, senha incorreta, campo vazio, rota protegida e logout |
-| **Catálogo, Carrinho & Checkout** | `tests/items/inventory.spec.ts` | 8 | Ordenação A-Z/Z-A/preços, adicionar/remover carrinho, badge zerado, detalhe do item e compra E2E |
-| **Contrato REST API** | `tests/api/posts.spec.ts` | 4 | Status HTTP (`200`, `201`, `404`) + validação de contrato com type guard em `unknown` |
+| Authentication and routes | `tests/auth/login.spec.ts` | 6 | Valid login, locked account, wrong password, empty username, protected route redirect, logout |
+| Catalog, cart, and checkout | `tests/items/inventory.spec.ts` | 8 | Name and price sorting, add and remove cart items, hidden empty badge, item details, full E2E checkout |
+| REST API contract | `tests/api/posts.spec.ts` | 4 | HTTP status codes (`200`, `201`, `404`) and runtime payload validation via `unknown` type guards |
 
 <details>
-<summary><strong>Clique para expandir a lista completa dos 18 testes</strong></summary>
+<summary><strong>Expand all 18 automated scenarios</strong></summary>
 
-1. Login com credenciais válidas exibe catálogo com 6 produtos
-2. Usuário suspenso (`locked_out_user`) recebe mensagem de bloqueio
-3. Senha incorreta exibe erro de credenciais inválidas
-4. Campo usuário vazio dispara validação obrigatória
-5. Acesso direto a `/inventory.html` sem sessão redireciona e bloqueia
-6. Logout encerra sessão e retorna para a tela inicial
-7. Ordenação por nome A → Z
-8. Ordenação por nome Z → A
-9. Ordenação por preço menor → maior
-10. Ordenação por preço maior → menor
-11. Adicionar 2 produtos atualiza o contador do carrinho para `2`
-12. Remover produto zera e oculta o badge do carrinho
-13. Abrir detalhe do produto valida nome e preço (`$49.99`)
-14. Fluxo completo de checkout E2E até confirmação do pedido
-15. `GET /posts` retorna HTTP 200 e lista válida
-16. `GET /posts/1` retorna payload com `id === 1`
-17. `GET /posts/999999` retorna HTTP 404
-18. `POST /posts` cria recurso e devolve HTTP 201 com dados enviados
+1. Valid credentials log in and display all 6 catalog items
+2. Suspended user (`locked_out_user`) receives the lockout error banner
+3. Wrong password displays the invalid credentials error
+4. Empty username triggers the required field error
+5. Direct navigation to `/inventory.html` without a session redirects to login
+6. Logout ends the session and returns to the login screen
+7. Catalog sorts product names from A to Z
+8. Catalog sorts product names from Z to A
+9. Catalog sorts prices from low to high
+10. Catalog sorts prices from high to low
+11. Adding 2 products updates the cart badge count to `2`
+12. Removing the last product hides the cart badge
+13. Opening a product detail page verifies title and price (`$49.99`)
+14. End-to-end checkout completes and displays order confirmation
+15. `GET /posts` returns HTTP 200 and a non-empty valid payload list
+16. `GET /posts/1` returns a valid post object with `id === 1`
+17. `GET /posts/999999` returns HTTP 404 for a missing resource
+18. `POST /posts` creates a resource and returns HTTP 201 with the submitted fields
 
 </details>
 
 ---
 
-## 6. Troubleshooting (2 Erros Reais) & Limites
+## 6. Troubleshooting and current limits
 
-### Erros prevenidos na construção
-1. **Flakiness por espera fixa (`waitForTimeout`):** testes baseados em tempo fixo passam localmente e quebram no CI. **Solução:** zero `waitForTimeout`; todas as checagens usam assertions auto-retrying (`toHaveText`, `toBeVisible`, `toBeHidden`) e `trace: 'on-first-retry'`.
-2. **Validação insegura de resposta de API com `any`/`as`:** payloads externos podem mudar de formato sem aviso. **Solução:** parse tipado em `unknown` com type guard explícito (`isPostPayload`) validando cada campo em tempo de execução.
+### Real issues prevented during build
 
-### Limites atuais
-- Os testes dependem da disponibilidade externa do SauceDemo e do JSONPlaceholder; indisponibilidade externa quebra o CI por falha de ambiente, não de código.
-- A suíte cobre funcionalidade e contrato REST, mas não inclui visual regression pixel-a-pixel nem teste de carga.
+1. **Flaky failures from fixed waits (`waitForTimeout`).** Hardcoded delays pass locally and fail on slower CI runners. Every test relies on Playwright auto-retrying assertions (`toHaveText`, `toBeVisible`, `toBeHidden`) and records a trace on first retry (`trace: 'on-first-retry'`).
+2. **Unsafe API assertions using `any` or type casts.** External JSON shapes can drift silently. API tests parse responses as `unknown` and verify each field with an explicit runtime type guard (`isPostPayload`).
+
+### Current limits
+
+- Tests target public demo services (SauceDemo and JSONPlaceholder). If either external service goes down, CI fails due to upstream availability rather than test logic.
+- The suite covers functional E2E flows and REST contracts. Visual pixel-diff testing and load testing are not included.
 
 ---
 
